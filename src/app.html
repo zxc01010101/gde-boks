@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Где бокс</title>
+<meta name="claude:search" content="Где бокс — складской поиск бокса по номеру ячейки. Вписываешь номер, получаешь подсказки по мере ввода и крупно видишь номер бокса, отдел и информацию из таблицы. Можно также сфотографировать штрихкод или обновить таблицу из xlsx.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Где бокс">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--PWA-->
+<meta name="theme-color" content="#111111">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2ee,#0f0f0f);--card:light-dark(#fff,#1b1b1b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d58,#a3a39c);--line:light-dark(#d9d9d2,#333);--acc:#ffd400;--accInk:#111;--bad:light-dark(#c8102e,#ff5a6e);--warn:light-dark(#9a5b00,#ffb547);--warnBg:light-dark(#fff3d6,#2e2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html{background:#111}body{min-height:100vh;min-height:100dvh}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+.top{background:#111;color:#f4f4ef;padding:calc(env(safe-area-inset-top) + 14px) 0 14px;margin-top:calc(-1 * env(safe-area-inset-top));position:sticky;top:calc(-1 * env(safe-area-inset-top));z-index:5;box-shadow:0 2px 0 var(--acc)}
+.top>div{max-width:720px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;gap:12px;padding:0 0 12px}
+header svg{flex:none;width:40px;height:40px}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:900;flex:1}
+header small{color:#b9b9b0;font-weight:600}
+.top form{margin:0}
+.top form input{background:#fff;color:#111;border-color:#fff}
+.top #sug{margin:10px 0 0}
+.top #sug button{background:#222;color:#f4f4ef;border-color:#3a3a3a}
+.top #sug button small{color:#b9b9b0}
+small,.mute{color:var(--mute)}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:52px;padding:0 18px;cursor:pointer;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.acc,.btn.acc{background:var(--acc);color:var(--accInk)}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2a7fff;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+#cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;display:none;margin-bottom:10px}
+#cam.on{display:block}
+#cam video{width:100%;height:100%;object-fit:cover;display:block}
+#cam .aim{position:absolute;left:8%;right:8%;top:35%;bottom:35%;border:3px solid var(--acc);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#cam .st{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 2px #000}
+#res{border-radius:20px;padding:18px;margin:4px 0 12px;background:var(--card);border:2px solid var(--line);min-height:190px}
+#res.ok{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+#res.no{border-color:var(--bad)}
+.lbl{font-size:13px;font-weight:700;opacity:.7;margin-top:10px}
+.code{font-size:clamp(34px,11vw,60px);font-weight:900;line-height:1.02;overflow-wrap:anywhere}
+.dept{font-size:clamp(26px,7.5vw,40px);font-weight:800;line-height:1.1}
+.info{font-size:clamp(22px,6vw,30px);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.cell{font-size:14px;margin-top:8px;opacity:.8}
+.nf{font-size:clamp(36px,12vw,64px);font-weight:900;color:var(--bad);line-height:1}
+.warn{background:var(--warnBg);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:10px}
+.rec+.rec{border-top:2px dashed currentColor;margin-top:14px;padding-top:6px}
+.raw{font-size:13px;margin-top:12px;opacity:.75;overflow-wrap:anywhere}
+.hint{font-size:15px}
+form{display:flex;gap:8px;margin:10px 0}
+form input{flex:1;font:inherit;font-size:20px;font-weight:700;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;text-transform:uppercase}
+details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 14px;margin-top:12px}
+summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 10px}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+ul{padding-left:18px;margin:6px 0}
+#hist li{cursor:pointer;padding:4px 0}
+.ghostish{background:transparent;color:var(--ink);border:2px solid var(--line)}
+#sug{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 10px}#sug:empty{display:none}
+#sug button{min-height:44px;padding:0 12px;font-size:15px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#sug button b{font-weight:800}#sug button small{font-weight:500}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+#msg{min-height:20px;font-size:14px;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){#res{transition:background .15s}}
+</style>
+</head>
+<body>
+<div class="top"><div>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffd400"/><path d="M32 12 51 22v20L32 52 13 42V22z" fill="none" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/><path d="M13 22l19 10 19-10M32 32v20" fill="none" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/></svg>
+  <h1>Где бокс</h1>
+  <small id="dsInfo"></small>
+</header>
+<form id="f" autocomplete="off">
+  <input id="q" name="q" placeholder="Номер ячейки" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Номер ячейки" autofocus>
+  <button type="submit" class="acc">Найти</button>
+</form>
+<div id="sug"></div>
+</div></div>
+<main>
+<div id="cam"><video id="video" playsinline muted></video><div class="aim"></div><div class="st" id="camSt">Наведи на штрихкод</div></div>
+
+<div id="res"><div class="hint mute"><b style="color:var(--ink)">Впиши номер ячейки сверху.</b><br>Например YB01-01-67. Большие или маленькие буквы, пробелы, русская раскладка — не важно, подсказки появятся с трёх символов.</div></div>
+
+<div class="row">
+  <label class="btn file ghostish" id="photoBtn">Фото штрихкода<input id="photo" type="file" accept="image/*" capture="environment"></label>
+  <button class="ghost" id="liveBtn" type="button">Камера</button>
+</div>
+
+<details id="histBox"><summary>Последние поиски</summary><ul id="hist"></ul></details>
+
+<details id="dataBox">
+  <summary>Таблица</summary>
+  <div id="dsFull"></div>
+  <div id="dupBox"></div>
+  <div class="row" style="margin:10px 0">
+    <label class="btn file acc">Загрузить xlsx / csv<input id="xl" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+    <button class="ghost" id="resetBtn" type="button">Вернуть встроенную</button>
+  </div>
+  <div id="msg"></div>
+  <div id="deptBox"></div>
+</details>
+</main>
+
+<script>/*FFLATE*/</script>
+<script>/*ZXING*/</script>
+<script>window.EMBEDDED_DATA=/*DATA*/;</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS_KEY = 'boxfinder.data.v1', HIST_KEY = 'boxfinder.hist.v1';
+
+// --- нормализация кода: регистр, пробелы, управляющие символы, кириллица-двойники, разные тире
+const CYR = {'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','Х':'X','У':'Y'};
+function norm(s) {
+  return String(s == null ? '' : s).toUpperCase()
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[АВЕКМНОРСТХУ]/g, c => CYR[c])
+    .replace(/[\s\u0000-\u001f\u007f]/g, '');
+}
+const loose = s => norm(s).replace(/-/g, '');
+
+// --- данные и индекс
+let DS = null, IDX = null, LOOSE = null, DUPS = [];
+function buildIndex(ds) {
+  const idx = new Map(), lz = new Map();
+  ds.rows.forEach((r, i) => {
+    String(r[0]).split('/').map(p => p.trim()).filter(Boolean).forEach(part => {
+      const k = norm(part);
+      if (!idx.has(k)) idx.set(k, []);
+      idx.get(k).push(i);
+      const l = loose(part);
+      if (!lz.has(l)) lz.set(l, []);
+      if (!lz.get(l).includes(i)) lz.get(l).push(i);
+    });
+  });
+  IDX = idx; LOOSE = lz;
+  DUPS = [...idx.entries()].filter(([, v]) => v.length > 1).map(([k, v]) => ({ code: k, rows: v }));
+}
+function setData(ds, persist) {
+  DS = ds; buildIndex(ds);
+  if (persist) { try { localStorage.setItem(LS_KEY, JSON.stringify(ds)); } catch (e) {} }
+  renderData();
+}
+function lookup(raw) {
+  const k = norm(raw);
+  if (!k) return null;
+  if (IDX.has(k)) return { key: k, rows: IDX.get(k), loose: false };
+  const l = loose(raw);
+  if (LOOSE.has(l)) return { key: k, rows: LOOSE.get(l), loose: true };
+  const parts = String(raw).trim().split(/\s+/);
+  if (parts.length === 2) {
+    const sw = norm(parts[1] + parts[0]), swl = loose(parts[1] + parts[0]);
+    if (IDX.has(sw)) return { key: sw, rows: IDX.get(sw), loose: false };
+    if (LOOSE.has(swl)) return { key: sw, rows: LOOSE.get(swl), loose: true };
+  }
+  return { key: k, rows: [], loose: false };
+}
+
+// --- вывод результата
+function show(raw, how, fmt) {
+  const r = lookup(raw);
+  if (!r) return;
+  const res = $('res');
+  const rawLine = '<div class="raw">Считано: «' + esc(String(raw).replace(/[\u0000-\u001f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'))) + '»' +
+    (fmt ? ' · ' + esc(fmt) : '') + (how ? ' · ' + esc(how) : '') + '</div>';
+  if (!r.rows.length) {
+    res.className = 'no';
+    res.innerHTML = '<div class="nf">НЕ НАЙДЕНО</div><div class="lbl">Код</div><div class="info">' + esc(r.key) + '</div>' + rawLine;
+    beep(220, .25);
+  } else {
+    res.className = 'ok';
+    let h = '';
+    if (r.rows.length > 1) h += '<div class="warn">Внимание: код есть в таблице ' + r.rows.length + ' раза. Показаны все записи — проверь, какая верная.</div>';
+    if (r.loose) h += '<div class="warn">Найдено без учёта дефисов: в скане «' + esc(r.key) + '».</div>';
+    h += r.rows.map(i => {
+      const [code, dept, info] = DS.rows[i];
+      const multi = String(code).includes('/');
+      return '<div class="rec"><div class="lbl">Номер бокса</div><div class="code">' + esc(multi ? r.key : code) + '</div>' +
+        (multi ? '<div class="cell">В таблице ячейка с двумя кодами: ' + esc(code) + '</div>' : '') +
+        '<div class="lbl">Отдел</div><div class="dept">' + esc(dept || '—') + '</div>' +
+        '<div class="lbl">Информация</div><div class="info">' + esc(String(info).trim() || '—') + '</div></div>';
+    }).join('');
+    res.innerHTML = h + rawLine;
+    beep(r.rows.length > 1 ? 520 : 880, .08);
+  }
+  addHist(r.key, r.rows.length);
+  res.scrollIntoView({ block: 'nearest' });
+}
+let actx = null;
+function beep(freq, dur) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; g.gain.value = .15; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(dur > .1 ? [80, 60, 80] : 40); } catch (e) {}
+}
+
+// --- история
+let HIST = [];
+try { HIST = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (e) {}
+function addHist(code, n) {
+  HIST = [{ code, n, t: Date.now() }].concat(HIST.filter(h => h.code !== code)).slice(0, 15);
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST)); } catch (e) {}
+  renderHist();
+}
+function renderHist() {
+  $('hist').innerHTML = HIST.length ? HIST.map(h => {
+    const d = new Date(h.t);
+    return '<li data-c="' + esc(h.code) + '"><b>' + esc(h.code) + '</b> — ' + (h.n ? (h.n > 1 ? h.n + ' записи' : 'найден') : '<span style="color:var(--bad)">не найден</span>') +
+      ' <small>' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small></li>';
+  }).join('') : '<li class="mute">пока пусто</li>';
+}
+$('hist').addEventListener('click', e => { const li = e.target.closest('li[data-c]'); if (li) show(li.dataset.c, 'из истории'); });
+
+// --- сведения о таблице
+function renderData() {
+  $('dsInfo').textContent = DS.rows.length + ' боксов';
+  $('dsFull').innerHTML = '<p>Файл: <b>' + esc(DS.source) + '</b><br>Загружен: ' + esc(DS.loaded) + ' · строк: <b>' + DS.rows.length + '</b> · кодов: <b>' + IDX.size + '</b></p>';
+  const multi = DS.rows.filter(r => String(r[0]).includes('/'));
+  let h = '';
+  if (DUPS.length) h += '<div class="warn">Повторяющиеся коды (' + DUPS.length + '):<ul>' + DUPS.map(d => '<li>' + esc(d.code) + ': ' +
+    d.rows.map(i => esc(DS.rows[i][1]) + ' / «' + esc(String(DS.rows[i][2]).trim() || '—') + '»').join('; ') + '</li>').join('') + '</ul></div>';
+  if (multi.length) h += '<p class="mute">Ячейки с несколькими кодами: ' + multi.map(r => esc(r[0])).join(', ') + '. Ищется по каждому коду.</p>';
+  $('dupBox').innerHTML = h;
+  const cnt = {};
+  DS.rows.forEach(r => { cnt[r[1]] = (cnt[r[1]] || 0) + 1; });
+  const deps = DS.depts && DS.depts.length ? DS.depts : Object.keys(cnt).map(k => [k, '', '']);
+  $('deptBox').innerHTML = '<table><thead><tr><th>Отдел</th><th style="text-align:right">Боксов</th><th>Активный</th></tr></thead><tbody>' +
+    deps.map(d => '<tr><td>' + esc(d[0]) + '</td><td class="n">' + (cnt[d[0]] || 0) +
+      (d[1] !== '' && Number(d[1]) !== (cnt[d[0]] || 0) ? ' <span style="color:var(--warn)">(в сводке ' + esc(d[1]) + ')</span>' : '') +
+      '</td><td>' + esc(d[2] || '') + '</td></tr>').join('') + '</tbody></table>';
+}
+
+// --- ручной ввод
+$('f').addEventListener('submit', e => { e.preventDefault(); const v = $('q').value; if (v.trim()) { show(v, 'вручную'); $('sug').innerHTML = ''; $('q').select(); } });
+// подсказки по мере ввода
+$('q').addEventListener('input', () => {
+  const v = loose($('q').value);
+  if (v.length < 3) { $('sug').innerHTML = ''; return; }
+  const hits = [];
+  for (const [k, rows] of IDX) { if (k.replace(/-/g, '').includes(v)) hits.push([k, rows]); if (hits.length >= 8) break; }
+  $('sug').innerHTML = hits.map(([k, rows]) => '<button type="button" data-c="' + esc(k) + '"><b>' + esc(k) + '</b>&nbsp;<small>' + esc(DS.rows[rows[0]][1]) + (rows.length > 1 ? ' +' + (rows.length - 1) : '') + '</small></button>').join('');
+});
+$('sug').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) { $('q').value = b.dataset.c; show(b.dataset.c, 'вручную'); $('sug').innerHTML = ''; } });
+
+// --- внешний сканер в режиме клавиатуры (Bluetooth): ловим символы, когда фокус не в поле ввода
+let kb = '', kbT = 0;
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  if (e.key === 'Enter' || e.key === 'Tab') { if (kb.length >= 3) { e.preventDefault(); show(kb, 'сканер-клавиатура'); } kb = ''; return; }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+    const now = Date.now(); if (now - kbT > 1500) kb = ''; kbT = now; kb += e.key;
+  }
+});
+
+// --- декодирование штрихкода (ZXing)
+const Z = window.ZXing;
+const FORMATS = ['CODE_128', 'CODE_39', 'CODE_93', 'CODABAR', 'ITF', 'EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'QR_CODE', 'DATA_MATRIX', 'PDF_417', 'AZTEC']
+  .map(f => Z.BarcodeFormat[f]).filter(f => f !== undefined);
+function makeReader(hard) {
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, FORMATS);
+  if (hard) hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const r = new Z.MultiFormatReader(); r.setHints(hints); return r;
+}
+const fastReader = makeReader(false), hardReader = makeReader(true);
+function lumOf(ctx, w, h) {
+  const d = ctx.getImageData(0, 0, w, h).data, l = new Uint8ClampedArray(w * h);
+  for (let i = 0, j = 0; j < l.length; i += 4, j++) l[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+  return l;
+}
+function decodeCanvas(cv, reader) {
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const src = new Z.RGBLuminanceSource(lumOf(ctx, cv.width, cv.height), cv.width, cv.height);
+  const bins = [new Z.HybridBinarizer(src), new Z.GlobalHistogramBinarizer(src)];
+  for (const b of bins) {
+    try { const res = reader.decodeWithState(new Z.BinaryBitmap(b)); if (res) return res; } catch (e) {}
+    finally { try { reader.reset(); } catch (e) {} }
+  }
+  return null;
+}
+function drawTo(img, iw, ih, maxSide, rot, crop) {
+  // crop: [x0,y0,x1,y1] в долях исходного изображения
+  const c = crop || [0, 0, 1, 1];
+  const sw = iw * (c[2] - c[0]), sh = ih * (c[3] - c[1]);
+  const sc = Math.min(1, maxSide / Math.max(sw, sh));
+  const w = Math.round(sw * sc), h = Math.round(sh * sc);
+  const cv = document.createElement('canvas');
+  cv.width = rot ? h : w; cv.height = rot ? w : h;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  if (rot) { ctx.translate(h, 0); ctx.rotate(Math.PI / 2); }
+  ctx.drawImage(img, iw * c[0], ih * c[1], sw, sh, 0, 0, w, h);
+  return cv;
+}
+const fmtName = res => { const f = res.getBarcodeFormat(); return Object.keys(Z.BarcodeFormat).find(k => Z.BarcodeFormat[k] === f) || ''; };
+
+// --- фото
+$('photo').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  $('res').className = ''; $('res').innerHTML = '<div class="hint">Распознаю штрихкод…</div>';
+  await new Promise(r => setTimeout(r, 30));
+  let img, iw, ih;
+  try {
+    if (window.createImageBitmap) { img = await createImageBitmap(file); iw = img.width; ih = img.height; }
+    else throw 0;
+  } catch (_) {
+    img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(file); });
+    iw = img.naturalWidth; ih = img.naturalHeight;
+  }
+  const tries = [];
+  for (const rot of [false, true]) for (const size of [1400, 2200, 900]) tries.push([size, rot, null]);
+  for (const rot of [false, true]) for (const c of [[0, .2, 1, .8], [.1, .3, .9, .7], [0, 0, 1, .5], [0, .5, 1, 1]]) tries.push([1600, rot, c]);
+  for (const rot of [false, true]) tries.push([3200, rot, null]);
+  // мелкий код на большом фото: перебор фрагментов в полном разрешении
+  for (const rot of [false, true]) for (let y = 0; y < 1; y += .25) for (let x = 0; x < 1; x += .5) tries.push([2000, rot, [x, y, Math.min(1, x + .5), Math.min(1, y + .5)]]);
+  let found = null;
+  for (const [size, rot, crop] of tries) {
+    found = decodeCanvas(drawTo(img, iw, ih, size, rot, crop), hardReader);
+    if (found) break;
+  }
+  if (found) show(found.getText(), 'фото', fmtName(found));
+  else { $('res').className = 'no'; $('res').innerHTML = '<div class="nf" style="font-size:30px">Штрихкод не распознан</div><p>Сними ближе и ровнее, чтобы код был по ширине кадра и в фокусе. Или введи код вручную.</p>'; beep(220, .25); }
+});
+
+// --- живая камера (работает в Safari/PWA по https; во встроенном окне Claude камера закрыта — тогда «Фото кода»)
+let stream = null, scanning = false, timer = 0;
+async function startCam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camFail(); return; }
+  try {
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const v = $('video'); v.srcObject = stream; await v.play();
+    $('cam').classList.add('on'); $('camSt').textContent = 'Наведи на штрихкод';
+    $('liveBtn').textContent = 'Стоп'; scanning = true; loop();
+  } catch (e) { camFail(); }
+}
+function stopCam() {
+  scanning = false; clearTimeout(timer);
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('cam').classList.remove('on'); $('liveBtn').textContent = 'Камера';
+}
+function camFail() {
+  stopCam();
+  $('res').className = ''; $('res').innerHTML = '<div class="hint"><b>Живая камера здесь недоступна.</b> Жми «Фото кода» — откроется камера, сфотографируй штрихкод. Живое сканирование работает, когда страница открыта в Safari по https или добавлена на экран «Домой».</div>';
+}
+let lastCode = '', lastT = 0;
+function loop() {
+  if (!scanning) return;
+  const v = $('video');
+  if (v.videoWidth) {
+    const vw = v.videoWidth, vh = v.videoHeight;
+    const cv = drawTo(v, vw, vh, 1000, false, [.05, .25, .95, .75]);
+    let res = decodeCanvas(cv, fastReader);
+    if (!res) res = decodeCanvas(drawTo(v, vw, vh, 1000, true, [.3, .05, .7, .95]), fastReader);
+    if (res) {
+      const txt = res.getText(), now = Date.now();
+      if (txt !== lastCode || now - lastT > 2500) { lastCode = txt; lastT = now; show(txt, 'камера', fmtName(res)); }
+      lastT = now;
+    }
+  }
+  timer = setTimeout(loop, 120);
+}
+$('liveBtn').addEventListener('click', () => { if (scanning) stopCam(); else startCam(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && scanning) stopCam(); });
+
+// --- загрузка таблицы xlsx / csv
+const T = (el, n) => Array.from(el.getElementsByTagNameNS('*', n));
+const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+const colIdx = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+function readXlsx(buf) {
+  const files = fflate.unzipSync(new Uint8Array(buf));
+  const txt = p => { const f = files[p] || files[Object.keys(files).find(k => k.toLowerCase() === p.toLowerCase())]; return f ? fflate.strFromU8(f) : null; };
+  const wb = xml(txt('xl/workbook.xml'));
+  const rels = xml(txt('xl/_rels/workbook.xml.rels'));
+  const relMap = {};
+  T(rels, 'Relationship').forEach(r => { let t = r.getAttribute('Target'); t = t.startsWith('/') ? t.slice(1) : 'xl/' + t; relMap[r.getAttribute('Id')] = t; });
+  const ssTxt = txt('xl/sharedStrings.xml');
+  const ss = ssTxt ? T(xml(ssTxt), 'si').map(si => T(si, 't').map(t => t.textContent).join('')) : [];
+  const sheets = {};
+  T(wb, 'sheet').forEach(s => {
+    const rid = s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || s.getAttribute('r:id');
+    sheets[s.getAttribute('name')] = relMap[rid];
+  });
+  const readSheet = path => {
+    const doc = xml(txt(path)), out = [];
+    T(doc, 'row').forEach(row => {
+      const arr = [];
+      T(row, 'c').forEach(c => {
+        const t = c.getAttribute('t'), v = T(c, 'v')[0];
+        let val = '';
+        if (t === 's') val = v ? ss[+v.textContent] : '';
+        else if (t === 'inlineStr') val = T(c, 't').map(x => x.textContent).join('');
+        else val = v ? v.textContent : '';
+        arr[colIdx(c.getAttribute('r') || '')] = val;
+      });
+      out.push(Array.from(arr, x => x == null ? '' : String(x)));
+    });
+    return out;
+  };
+  return { names: Object.keys(sheets), read: n => readSheet(sheets[n]) };
+}
+function readCsv(text) {
+  const first = text.split(/\r?\n/)[0];
+  const d = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.includes('\t') ? '\t' : ',');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === d) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const H = s => String(s).trim().toLowerCase().replace(/ё/g, 'е');
+function tableFromRows(rows) {
+  const hi = rows.findIndex(r => r.some(c => H(c) === 'номер бокса'));
+  if (hi < 0) return null;
+  const hdr = rows[hi].map(H);
+  const ci = hdr.indexOf('номер бокса'), di = hdr.indexOf('отдел'), ii = hdr.indexOf('информация');
+  return rows.slice(hi + 1).filter(r => String(r[ci] || '').trim())
+    .map(r => [String(r[ci]).trim(), di >= 0 ? String(r[di] || '').trim() : '', ii >= 0 ? String(r[ii] || '') : '']);
+}
+function deptsFromRows(rows) {
+  const hi = rows.findIndex(r => r.some(c => H(c) === 'отдел'));
+  if (hi < 0) return [];
+  const hdr = rows[hi].map(H), a = hdr.indexOf('отдел'), b = hdr.findIndex(h => h.startsWith('количество')), c = hdr.findIndex(h => h.startsWith('активн'));
+  return rows.slice(hi + 1).filter(r => String(r[a] || '').trim()).map(r => [String(r[a]).trim(), b >= 0 ? r[b] || '' : '', c >= 0 ? r[c] || '' : '']);
+}
+$('xl').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const msg = $('msg');
+  msg.textContent = 'Читаю ' + file.name + '…';
+  try {
+    let rows = null, depts = [];
+    if (/\.csv$/i.test(file.name) || file.type === 'text/csv') rows = tableFromRows(readCsv(await file.text()));
+    else {
+      const wb = readXlsx(await file.arrayBuffer());
+      const boxName = wb.names.find(n => H(n) === 'боксы');
+      for (const n of (boxName ? [boxName] : []).concat(wb.names)) { rows = tableFromRows(wb.read(n)); if (rows) break; }
+      const dn = wb.names.find(n => H(n) === 'отделы');
+      if (dn) depts = deptsFromRows(wb.read(dn));
+    }
+    if (!rows || !rows.length) throw new Error('не нашёл колонку «Номер бокса»');
+    const d = new Date();
+    setData({ source: file.name, loaded: d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), rows, depts }, true);
+    msg.innerHTML = '<b>Готово:</b> ' + rows.length + ' строк' + (DUPS.length ? ', повторов: ' + DUPS.length : '') + '. Таблица сохранена на этом устройстве.';
+  } catch (err) {
+    msg.innerHTML = '<span style="color:var(--bad)"><b>Не получилось:</b> ' + esc(err.message || err) + '</span>';
+  }
+});
+$('resetBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  setData(window.EMBEDDED_DATA, false);
+  $('msg').textContent = 'Вернул встроенную таблицу.';
+});
+
+// --- старт
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) {}
+setData(saved && saved.rows && saved.rows.length ? saved : window.EMBEDDED_DATA, false);
+renderHist();
+if ('serviceWorker' in navigator && window.isSecureContext && window.PWA_SW) navigator.serviceWorker.register(window.PWA_SW).catch(() => {});
+}
+</script>
+</body>
+</html>
