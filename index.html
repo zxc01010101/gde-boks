@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Где бокс</title>
-<meta name="claude:search" content="Где бокс — складской поиск бокса по номеру ячейки. Вписываешь номер, получаешь подсказки по мере ввода и крупно видишь номер бокса, отдел и информацию из таблицы. Можно также сфотографировать штрихкод или обновить таблицу из xlsx.">
+<meta name="claude:search" content="Где бокс — складской поиск бокса по номеру ячейки. Вписываешь номер, получаешь подсказки по мере ввода и крупно видишь номер бокса, его тип (жёлтый или прозрачный), отдел и информацию из таблицы. Тёмное оформление, можно обновить таблицу из xlsx.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,103 +13,133 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>window.PWA_SW="sw.js"</script>
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#0c0e12">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f2ee,#0f0f0f);--card:light-dark(#fff,#1b1b1b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5d5d58,#a3a39c);--line:light-dark(#d9d9d2,#333);--acc:#ffd400;--accInk:#111;--bad:light-dark(#c8102e,#ff5a6e);--warn:light-dark(#9a5b00,#ffb547);--warnBg:light-dark(#fff3d6,#2e2410)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0c0e12;--bg2:#12151b;--card:#171b22;--card2:#1e232c;--line:#2a303b;--ink:#eef1f5;--mute:#8b94a3;--ui:#8aa4ff;
+  --yel:#ffcc33;--yelDim:rgba(255,204,51,.14);--ice:#7fe0ff;--iceDim:rgba(127,224,255,.12);--bad:#ff6b7d;--badDim:rgba(255,107,125,.12);--warn:#ffb15c;--warnDim:rgba(255,177,92,.12)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-html{background:#111}body{min-height:100vh;min-height:100dvh}
-main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
-.top{background:#111;color:#f4f4ef;padding:calc(env(safe-area-inset-top) + 14px) 0 14px;margin-top:calc(-1 * env(safe-area-inset-top));position:sticky;top:calc(-1 * env(safe-area-inset-top));z-index:5;box-shadow:0 2px 0 var(--acc)}
-.top>div{max-width:720px;margin:0 auto;padding:0 14px}
-header{display:flex;align-items:center;gap:12px;padding:0 0 12px}
-header svg{flex:none;width:40px;height:40px}
-h1{font-size:26px;line-height:1.05;margin:0;font-weight:900;flex:1}
-header small{color:#b9b9b0;font-weight:600}
-.top form{margin:0}
-.top form input{background:#fff;color:#111;border-color:#fff}
-.top #sug{margin:10px 0 0}
-.top #sug button{background:#222;color:#f4f4ef;border-color:#3a3a3a}
-.top #sug button small{color:#b9b9b0}
-small,.mute{color:var(--mute)}
-button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:52px;padding:0 18px;cursor:pointer;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button.acc,.btn.acc{background:var(--acc);color:var(--accInk)}
-button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid #2a7fff;outline-offset:2px}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
-#cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;display:none;margin-bottom:10px}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;
+  background:radial-gradient(120% 60% at 100% 0,rgba(138,164,255,.10),transparent 60%),radial-gradient(90% 50% at 0 100%,rgba(127,224,255,.06),transparent 60%),var(--bg);background-attachment:fixed;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 14px) 0 14px;background:rgba(12,14,18,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+header svg{flex:none;width:36px;height:36px}
+h1{font-size:24px;line-height:1;margin:0;font-weight:800;letter-spacing:-.02em;flex:1}
+header small{color:var(--mute);font-size:13px;font-weight:600}
+.search{position:relative;display:flex;align-items:center}
+.search svg{position:absolute;left:16px;width:22px;height:22px;color:var(--mute);pointer-events:none}
+#q{width:100%;font:inherit;font-size:21px;font-weight:700;letter-spacing:.02em;min-height:58px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 54px 0 50px;text-transform:uppercase;outline:none;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:#5f6876;text-transform:none;letter-spacing:0;font-weight:600}
+#q:focus{border-color:var(--ui);box-shadow:0 0 0 4px rgba(138,164,255,.18)}
+#clr{position:absolute;right:6px;width:46px;height:46px;border-radius:12px;border:0;background:transparent;color:var(--mute);font-size:26px;line-height:1;cursor:pointer;display:none}
+#clr.on{display:block}
+#sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#sug:empty{display:none}
+.chip{font:inherit;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}
+.chip b{font-weight:800;letter-spacing:.01em}.chip small{color:var(--mute)}
+.chip i{width:10px;height:10px;border-radius:3px;flex:none}
+.chip:active{transform:scale(.97)}
+main{padding-top:16px;padding-bottom:40px}
+#res:empty{display:none}
+.card{border-radius:22px;padding:20px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.card.y{background:linear-gradient(160deg,var(--yelDim),transparent 55%),var(--card);border-color:rgba(255,204,51,.45)}
+.card.c{background:linear-gradient(160deg,var(--iceDim),transparent 55%),var(--card);border-color:rgba(127,224,255,.4)}
+.card.no{background:linear-gradient(160deg,var(--badDim),transparent 55%),var(--card);border-color:rgba(255,107,125,.45)}
+.type{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.02em;padding:6px 10px 6px 8px;border-radius:999px}
+.y .type{background:var(--yelDim);color:var(--yel)}.c .type{background:var(--iceDim);color:var(--ice)}
+.type svg{width:18px;height:18px}
+.code{font-size:clamp(38px,12vw,64px);font-weight:900;line-height:1;letter-spacing:-.02em;margin:14px 0 16px;overflow-wrap:anywhere}
+.y .code{color:var(--yel)}.c .code{color:var(--ice)}
+.dept{display:flex;align-items:center;gap:12px;font-size:clamp(24px,7vw,34px);font-weight:800;line-height:1.1}
+.dept i{width:16px;height:16px;border-radius:5px;flex:none}
+.info{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card2);font-size:clamp(19px,5.4vw,24px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.info small{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:2px}
+.cell,.raw{font-size:13px;color:var(--mute);margin-top:12px;overflow-wrap:anywhere}
+.warn{display:flex;gap:8px;align-items:center;background:var(--warnDim);color:var(--warn);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;margin-top:2px}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
+.var{background:var(--card2);border-radius:14px;padding:12px 14px}
+.var .dept{font-size:22px}.var .inf{margin-top:6px;font-size:18px;font-weight:600}
+.var .n{font-size:12px;color:var(--mute);font-weight:700;margin-bottom:6px}
+.nf{font-size:clamp(28px,8vw,40px);font-weight:900;color:var(--bad);line-height:1.05}
+.nfc{font-size:22px;font-weight:800;margin-top:6px;overflow-wrap:anywhere}
+.like{margin-top:16px}.like p{margin:0 0 8px;color:var(--mute);font-size:14px;font-weight:700}
+.like div{display:flex;flex-wrap:wrap;gap:8px}
+.empty{color:var(--mute);font-size:15px;padding:4px 2px}
+.empty b{color:var(--ink);display:block;font-size:18px;margin-bottom:2px}
+.sec{margin-top:22px}
+.sec h2{font-size:13px;font-weight:800;color:var(--mute);margin:0 0 10px;letter-spacing:.02em}
+#hist{display:flex;flex-wrap:wrap;gap:8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:22px}
+.legend span{display:inline-flex;align-items:center;gap:8px}.legend svg{width:20px;height:20px}
+details{margin-top:22px;border-top:1px solid var(--line)}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-weight:700;font-size:15px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-right:6px}
+details[open] summary::after{transform:rotate(-135deg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.row>*{flex:1 1 0}
+button,.btn{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:14px;min-height:50px;padding:0 16px;cursor:pointer;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;white-space:nowrap}
+button:focus-visible,.btn:focus-within,.chip:focus-visible{outline:2px solid var(--ui);outline-offset:2px}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+#cam{position:relative;background:#000;border-radius:20px;overflow:hidden;aspect-ratio:4/3;display:none;margin-bottom:14px;border:1px solid var(--line)}
 #cam.on{display:block}
 #cam video{width:100%;height:100%;object-fit:cover;display:block}
-#cam .aim{position:absolute;left:8%;right:8%;top:35%;bottom:35%;border:3px solid var(--acc);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
-#cam .st{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 2px #000}
-#res{border-radius:20px;padding:18px;margin:4px 0 12px;background:var(--card);border:2px solid var(--line);min-height:190px}
-#res.ok{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
-#res.no{border-color:var(--bad)}
-.lbl{font-size:13px;font-weight:700;opacity:.7;margin-top:10px}
-.code{font-size:clamp(34px,11vw,60px);font-weight:900;line-height:1.02;overflow-wrap:anywhere}
-.dept{font-size:clamp(26px,7.5vw,40px);font-weight:800;line-height:1.1}
-.info{font-size:clamp(22px,6vw,30px);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
-.cell{font-size:14px;margin-top:8px;opacity:.8}
-.nf{font-size:clamp(36px,12vw,64px);font-weight:900;color:var(--bad);line-height:1}
-.warn{background:var(--warnBg);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:10px}
-.rec+.rec{border-top:2px dashed currentColor;margin-top:14px;padding-top:6px}
-.raw{font-size:13px;margin-top:12px;opacity:.75;overflow-wrap:anywhere}
-.hint{font-size:15px}
-form{display:flex;gap:8px;margin:10px 0}
-form input{flex:1;font:inherit;font-size:20px;font-weight:700;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;text-transform:uppercase}
-details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 14px;margin-top:12px}
-summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
-table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 10px}
-td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+#cam .aim{position:absolute;left:8%;right:8%;top:35%;bottom:35%;border:2px solid var(--ui);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.4)}
+#cam .st{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:14px}
+.tbl{font-size:14px;color:var(--mute)}
+.tbl p{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
+td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:700}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
-ul{padding-left:18px;margin:6px 0}
-#hist li{cursor:pointer;padding:4px 0}
-.ghostish{background:transparent;color:var(--ink);border:2px solid var(--line)}
-#sug{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 10px}#sug:empty{display:none}
-#sug button{min-height:44px;padding:0 12px;font-size:15px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
-#sug button b{font-weight:800}#sug button small{font-weight:500}
-.file{position:relative;overflow:hidden}
-.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-#msg{min-height:20px;font-size:14px;margin-top:6px}
-@media (prefers-reduced-motion:no-preference){#res{transition:background .15s}}
+td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+#msg{min-height:20px;font-size:14px}
+.hint{color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){#res>.card{animation:pop .18s ease-out}@keyframes pop{from{opacity:.4;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
-<div class="top"><div>
+<div class="top"><div class="wrap">
 <header>
-  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ffd400"/><path d="M32 12 51 22v20L32 52 13 42V22z" fill="none" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/><path d="M13 22l19 10 19-10M32 32v20" fill="none" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/></svg>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1e232c"/><path d="M32 13 50 22.5v19L32 51 14 41.5v-19z" fill="rgba(127,224,255,.18)" stroke="#7fe0ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 22.5 32 32l18-9.5M32 32v19" fill="none" stroke="#7fe0ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M23 17.8 41 27.3" stroke="#ffcc33" stroke-width="3.5" stroke-linecap="round"/></svg>
   <h1>Где бокс</h1>
   <small id="dsInfo"></small>
 </header>
-<form id="f" autocomplete="off">
+<form id="f" autocomplete="off" class="search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
   <input id="q" name="q" placeholder="Номер ячейки" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Номер ячейки" autofocus>
-  <button type="submit" class="acc">Найти</button>
+  <button type="button" id="clr" aria-label="Очистить">×</button>
 </form>
 <div id="sug"></div>
 </div></div>
-<main>
+
+<main class="wrap">
 <div id="cam"><video id="video" playsinline muted></video><div class="aim"></div><div class="st" id="camSt">Наведи на штрихкод</div></div>
+<div id="res"></div>
 
-<div id="res"><div class="hint mute"><b style="color:var(--ink)">Впиши номер ячейки сверху.</b><br>Например YB01-01-67. Большие или маленькие буквы, пробелы, русская раскладка — не важно, подсказки появятся с трёх символов.</div></div>
+<div class="sec" id="histSec"><h2>Недавние</h2><div id="hist"></div></div>
 
-<div class="row">
-  <label class="btn file ghostish" id="photoBtn">Фото штрихкода<input id="photo" type="file" accept="image/*" capture="environment"></label>
-  <button class="ghost" id="liveBtn" type="button">Камера</button>
+<div class="legend">
+  <span><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="#ffcc33"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#0c0e12" stroke-width="1.6" stroke-linejoin="round"/></svg>YB — жёлтый бокс</span>
+  <span><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="rgba(127,224,255,.2)" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/></svg>Остальные — прозрачный</span>
 </div>
 
-<details id="histBox"><summary>Последние поиски</summary><ul id="hist"></ul></details>
-
-<details id="dataBox">
-  <summary>Таблица</summary>
-  <div id="dsFull"></div>
-  <div id="dupBox"></div>
-  <div class="row" style="margin:10px 0">
-    <label class="btn file acc">Загрузить xlsx / csv<input id="xl" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
-    <button class="ghost" id="resetBtn" type="button">Вернуть встроенную</button>
+<details id="more">
+  <summary>Ещё: штрихкод и таблица</summary>
+  <div class="row">
+    <label class="btn file" id="photoBtn">Фото штрихкода<input id="photo" type="file" accept="image/*" capture="environment"></label>
+    <button id="liveBtn" type="button">Камера</button>
   </div>
-  <div id="msg"></div>
-  <div id="deptBox"></div>
+  <div class="tbl">
+    <div id="dsFull"></div>
+    <div id="dupBox"></div>
+    <div class="row">
+      <label class="btn file">Загрузить xlsx / csv<input id="xl" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+      <button id="resetBtn" type="button">Встроенная таблица</button>
+    </div>
+    <div id="msg"></div>
+    <div id="deptBox"></div>
+  </div>
 </details>
 </main>
 
@@ -132,6 +162,18 @@ function norm(s) {
 }
 const loose = s => norm(s).replace(/-/g, '');
 
+// --- тип бокса: YB — жёлтый, остальные — прозрачный
+const isYellow = code => /^YB/.test(norm(code));
+const BOX = {
+  y: '<svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="#ffcc33"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#0c0e12" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  c: '<svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="rgba(127,224,255,.2)" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+};
+
+// --- цвета отделов
+const PAL = ['#ff7a90', '#7ee081', '#b48cff', '#ffa25c', '#5cc8ff', '#ff8ad8', '#c3e05c', '#8f9bff', '#4fd6b8', '#f2c46d', '#d08770', '#a0aec0'];
+let DEPT_COLOR = {};
+const dColor = d => DEPT_COLOR[d] || '#a0aec0';
+
 // --- данные и индекс
 let DS = null, IDX = null, LOOSE = null, DUPS = [];
 function buildIndex(ds) {
@@ -148,6 +190,9 @@ function buildIndex(ds) {
   });
   IDX = idx; LOOSE = lz;
   DUPS = [...idx.entries()].filter(([, v]) => v.length > 1).map(([k, v]) => ({ code: k, rows: v }));
+  const names = (ds.depts && ds.depts.length ? ds.depts.map(d => d[0]) : []).concat(ds.rows.map(r => r[1]));
+  DEPT_COLOR = {}; let n = 0;
+  names.forEach(d => { if (d && !(d in DEPT_COLOR)) DEPT_COLOR[d] = PAL[n++ % PAL.length]; });
 }
 function setData(ds, persist) {
   DS = ds; buildIndex(ds);
@@ -168,37 +213,72 @@ function lookup(raw) {
   }
   return { key: k, rows: [], loose: false };
 }
+// похожие коды для «не найдено»
+function lev(a, b) {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function similar(raw, limit) {
+  const q = loose(raw); if (q.length < 3) return [];
+  const out = [];
+  for (const [k, rows] of IDX) {
+    const kl = k.replace(/-/g, '');
+    const d = kl.includes(q) ? 0.5 : lev(q, kl);
+    if (d <= 2) out.push([d, k, rows]);
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])).slice(0, limit).map(x => [x[1], x[2]]);
+}
+const chip = (k, rows) => '<button type="button" class="chip" data-c="' + esc(k) + '"><i style="background:' + (isYellow(k) ? 'var(--yel)' : 'var(--ice)') + '"></i><b>' + esc(k) + '</b><small>' +
+  esc(DS.rows[rows[0]][1] || '') + (rows.length > 1 ? ' +' + (rows.length - 1) : '') + '</small></button>';
 
 // --- вывод результата
+let shownKey = '';
+function clearResult() { $('res').innerHTML = ''; shownKey = ''; renderEmpty(); }
+function renderEmpty() {
+  if ($('res').innerHTML) return;
+  if (!HIST.length) $('res').innerHTML = '<div class="empty"><b>Впиши номер ячейки</b>Например YB01-01-67. Регистр, пробелы и русская раскладка не важны.</div>';
+}
 function show(raw, how, fmt) {
   const r = lookup(raw);
-  if (!r) return;
+  if (!r) { clearResult(); return; }
+  shownKey = r.key;
   const res = $('res');
-  const rawLine = '<div class="raw">Считано: «' + esc(String(raw).replace(/[\u0000-\u001f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'))) + '»' +
-    (fmt ? ' · ' + esc(fmt) : '') + (how ? ' · ' + esc(how) : '') + '</div>';
+  const scanned = how && how !== 'вручную';
+  const rawLine = scanned ? '<div class="raw">Считано: «' + esc(String(raw).replace(/[\u0000-\u001f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'))) + '»' +
+    (fmt ? ' · ' + esc(fmt) : '') + ' · ' + esc(how) + '</div>' : '';
   if (!r.rows.length) {
-    res.className = 'no';
-    res.innerHTML = '<div class="nf">НЕ НАЙДЕНО</div><div class="lbl">Код</div><div class="info">' + esc(r.key) + '</div>' + rawLine;
-    beep(220, .25);
-  } else {
-    res.className = 'ok';
-    let h = '';
-    if (r.rows.length > 1) h += '<div class="warn">Внимание: код есть в таблице ' + r.rows.length + ' раза. Показаны все записи — проверь, какая верная.</div>';
-    if (r.loose) h += '<div class="warn">Найдено без учёта дефисов: в скане «' + esc(r.key) + '».</div>';
-    h += r.rows.map(i => {
-      const [code, dept, info] = DS.rows[i];
-      const multi = String(code).includes('/');
-      return '<div class="rec"><div class="lbl">Номер бокса</div><div class="code">' + esc(multi ? r.key : code) + '</div>' +
-        (multi ? '<div class="cell">В таблице ячейка с двумя кодами: ' + esc(code) + '</div>' : '') +
-        '<div class="lbl">Отдел</div><div class="dept">' + esc(dept || '—') + '</div>' +
-        '<div class="lbl">Информация</div><div class="info">' + esc(String(info).trim() || '—') + '</div></div>';
-    }).join('');
-    res.innerHTML = h + rawLine;
-    beep(r.rows.length > 1 ? 520 : 880, .08);
+    const like = similar(raw, 6);
+    res.innerHTML = '<div class="card no"><div class="nf">Не найдено</div><div class="nfc">' + esc(r.key) + '</div>' +
+      (like.length ? '<div class="like"><p>Может, ты имел в виду:</p><div>' + like.map(([k, rows]) => chip(k, rows)).join('') + '</div></div>' : '') + rawLine + '</div>';
+    if (scanned) beep(220, .25);
+    return;
   }
-  addHist(r.key, r.rows.length);
-  res.scrollIntoView({ block: 'nearest' });
+  const code = r.key, t = isYellow(code) ? 'y' : 'c';
+  const recs = r.rows.map(i => DS.rows[i]);
+  const multi = recs.find(x => String(x[0]).includes('/'));
+  let h = '<div class="card ' + t + '"><span class="type">' + BOX[t] + (t === 'y' ? 'Жёлтый бокс' : 'Прозрачный бокс') + '</span>' +
+    '<div class="code">' + esc(code) + '</div>';
+  if (recs.length === 1) {
+    const [, dept, info] = recs[0];
+    h += '<div class="dept"><i style="background:' + dColor(dept) + '"></i>' + esc(dept || 'Без отдела') + '</div>' +
+      (String(info).trim() ? '<div class="info"><small>Информация</small>' + esc(String(info).trim()) + '</div>' : '');
+  } else {
+    h += '<div class="warn">⚠ В таблице ' + recs.length + ' записи с этим кодом — проверь, какая верная</div><div class="vars">' +
+      recs.map((x, n) => '<div class="var"><div class="n">Запись ' + (n + 1) + '</div><div class="dept"><i style="background:' + dColor(x[1]) + '"></i>' + esc(x[1] || 'Без отдела') + '</div>' +
+        (String(x[2]).trim() ? '<div class="inf">' + esc(String(x[2]).trim()) + '</div>' : '') + '</div>').join('') + '</div>';
+  }
+  if (multi) h += '<div class="cell">В таблице одна ячейка на два кода: ' + esc(multi[0]) + '</div>';
+  if (r.loose) h += '<div class="cell">Найдено без учёта дефисов.</div>';
+  res.innerHTML = h + rawLine + '</div>';
+  if (scanned) beep(recs.length > 1 ? 520 : 880, .08);
 }
+function commit(raw, how, fmt) { show(raw, how, fmt); if (shownKey) addHist(shownKey); }
 let actx = null;
 function beep(freq, dur) {
   try {
@@ -210,60 +290,80 @@ function beep(freq, dur) {
   try { navigator.vibrate && navigator.vibrate(dur > .1 ? [80, 60, 80] : 40); } catch (e) {}
 }
 
-// --- история
+// --- недавние
 let HIST = [];
-try { HIST = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (e) {}
-function addHist(code, n) {
-  HIST = [{ code, n, t: Date.now() }].concat(HIST.filter(h => h.code !== code)).slice(0, 15);
+try { HIST = JSON.parse(localStorage.getItem(HIST_KEY) || '[]').filter(h => h && h.code); } catch (e) {}
+function addHist(code) {
+  HIST = [{ code, t: Date.now() }].concat(HIST.filter(h => h.code !== code)).slice(0, 12);
   try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST)); } catch (e) {}
   renderHist();
 }
 function renderHist() {
-  $('hist').innerHTML = HIST.length ? HIST.map(h => {
-    const d = new Date(h.t);
-    return '<li data-c="' + esc(h.code) + '"><b>' + esc(h.code) + '</b> — ' + (h.n ? (h.n > 1 ? h.n + ' записи' : 'найден') : '<span style="color:var(--bad)">не найден</span>') +
-      ' <small>' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</small></li>';
-  }).join('') : '<li class="mute">пока пусто</li>';
+  const items = HIST.filter(h => IDX.has(h.code));
+  $('histSec').style.display = items.length ? '' : 'none';
+  $('hist').innerHTML = items.map(h => chip(h.code, IDX.get(h.code))).join('');
 }
-$('hist').addEventListener('click', e => { const li = e.target.closest('li[data-c]'); if (li) show(li.dataset.c, 'из истории'); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.chip[data-c]'); if (!b) return;
+  $('q').value = b.dataset.c; syncClear(); $('sug').innerHTML = '';
+  commit(b.dataset.c, 'вручную'); $('q').blur(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 // --- сведения о таблице
 function renderData() {
   $('dsInfo').textContent = DS.rows.length + ' боксов';
-  $('dsFull').innerHTML = '<p>Файл: <b>' + esc(DS.source) + '</b><br>Загружен: ' + esc(DS.loaded) + ' · строк: <b>' + DS.rows.length + '</b> · кодов: <b>' + IDX.size + '</b></p>';
+  const yel = DS.rows.filter(r => isYellow(r[0])).length;
+  $('dsFull').innerHTML = '<p>Файл: <b>' + esc(DS.source) + '</b> · ' + esc(DS.loaded) + '<br>Строк: <b>' + DS.rows.length + '</b> · жёлтых (YB): <b>' + yel + '</b> · прозрачных: <b>' + (DS.rows.length - yel) + '</b></p>';
   const multi = DS.rows.filter(r => String(r[0]).includes('/'));
   let h = '';
-  if (DUPS.length) h += '<div class="warn">Повторяющиеся коды (' + DUPS.length + '):<ul>' + DUPS.map(d => '<li>' + esc(d.code) + ': ' +
-    d.rows.map(i => esc(DS.rows[i][1]) + ' / «' + esc(String(DS.rows[i][2]).trim() || '—') + '»').join('; ') + '</li>').join('') + '</ul></div>';
-  if (multi.length) h += '<p class="mute">Ячейки с несколькими кодами: ' + multi.map(r => esc(r[0])).join(', ') + '. Ищется по каждому коду.</p>';
+  if (DUPS.length) h += '<p style="color:var(--warn)">Повторяющиеся коды: ' + DUPS.map(d => '<b>' + esc(d.code) + '</b> (' +
+    d.rows.map(i => esc(DS.rows[i][1]) + ' / «' + esc(String(DS.rows[i][2]).trim() || '—') + '»').join('; ') + ')').join(', ') + '</p>';
+  if (multi.length) h += '<p>Ячейки с двумя кодами: ' + multi.map(r => esc(r[0])).join(', ') + ' — ищутся по каждому коду.</p>';
   $('dupBox').innerHTML = h;
   const cnt = {};
   DS.rows.forEach(r => { cnt[r[1]] = (cnt[r[1]] || 0) + 1; });
   const deps = DS.depts && DS.depts.length ? DS.depts : Object.keys(cnt).map(k => [k, '', '']);
   $('deptBox').innerHTML = '<table><thead><tr><th>Отдел</th><th style="text-align:right">Боксов</th><th>Активный</th></tr></thead><tbody>' +
-    deps.map(d => '<tr><td>' + esc(d[0]) + '</td><td class="n">' + (cnt[d[0]] || 0) +
+    deps.map(d => '<tr><td><i style="background:' + dColor(d[0]) + '"></i>' + esc(d[0]) + '</td><td class="n">' + (cnt[d[0]] || 0) +
       (d[1] !== '' && Number(d[1]) !== (cnt[d[0]] || 0) ? ' <span style="color:var(--warn)">(в сводке ' + esc(d[1]) + ')</span>' : '') +
       '</td><td>' + esc(d[2] || '') + '</td></tr>').join('') + '</tbody></table>';
+  if (HIST) renderHist();
 }
 
-// --- ручной ввод
-$('f').addEventListener('submit', e => { e.preventDefault(); const v = $('q').value; if (v.trim()) { show(v, 'вручную'); $('sug').innerHTML = ''; $('q').select(); } });
-// подсказки по мере ввода
+// --- ввод: живой поиск, подсказки, очистка
+const syncClear = () => $('clr').classList.toggle('on', !!$('q').value);
+let histTimer = 0;
 $('q').addEventListener('input', () => {
-  const v = loose($('q').value);
-  if (v.length < 3) { $('sug').innerHTML = ''; return; }
+  syncClear(); clearTimeout(histTimer);
+  const raw = $('q').value, v = loose(raw);
+  if (!v) { $('sug').innerHTML = ''; clearResult(); return; }
+  const r = lookup(raw);
+  if (r && r.rows.length && !r.loose) {
+    show(raw, 'вручную'); $('sug').innerHTML = '';
+    histTimer = setTimeout(() => { if (shownKey === r.key) addHist(r.key); }, 1500);
+    return;
+  }
+  $('res').innerHTML = ''; shownKey = '';
+  if (v.length < 3) { $('sug').innerHTML = ''; renderEmpty(); return; }
   const hits = [];
-  for (const [k, rows] of IDX) { if (k.replace(/-/g, '').includes(v)) hits.push([k, rows]); if (hits.length >= 8) break; }
-  $('sug').innerHTML = hits.map(([k, rows]) => '<button type="button" data-c="' + esc(k) + '"><b>' + esc(k) + '</b>&nbsp;<small>' + esc(DS.rows[rows[0]][1]) + (rows.length > 1 ? ' +' + (rows.length - 1) : '') + '</small></button>').join('');
+  for (const [k, rows] of IDX) if (k.replace(/-/g, '').includes(v)) hits.push([k, rows]);
+  hits.sort((x, y) => (x[0].replace(/-/g, '').indexOf(v) - y[0].replace(/-/g, '').indexOf(v)) || x[0].localeCompare(y[0], 'en', { numeric: true }));
+  hits.length = Math.min(hits.length, 8);
+  $('sug').innerHTML = hits.map(([k, rows]) => chip(k, rows)).join('');
 });
-$('sug').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) { $('q').value = b.dataset.c; show(b.dataset.c, 'вручную'); $('sug').innerHTML = ''; } });
+$('f').addEventListener('submit', e => {
+  e.preventDefault(); clearTimeout(histTimer);
+  const v = $('q').value; if (!v.trim()) return;
+  $('sug').innerHTML = ''; commit(v, 'вручную'); $('q').blur();
+});
+$('clr').addEventListener('click', () => { $('q').value = ''; syncClear(); $('sug').innerHTML = ''; clearResult(); $('q').focus(); });
 
 // --- внешний сканер в режиме клавиатуры (Bluetooth): ловим символы, когда фокус не в поле ввода
 let kb = '', kbT = 0;
 document.addEventListener('keydown', e => {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-  if (e.key === 'Enter' || e.key === 'Tab') { if (kb.length >= 3) { e.preventDefault(); show(kb, 'сканер-клавиатура'); } kb = ''; return; }
+  if (e.key === 'Enter' || e.key === 'Tab') { if (kb.length >= 3) { e.preventDefault(); $('q').value = kb; syncClear(); commit(kb, 'сканер-клавиатура'); } kb = ''; return; }
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
     const now = Date.now(); if (now - kbT > 1500) kb = ''; kbT = now; kb += e.key;
   }
@@ -315,7 +415,7 @@ $('photo').addEventListener('change', async e => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file) return;
-  $('res').className = ''; $('res').innerHTML = '<div class="hint">Распознаю штрихкод…</div>';
+  $('res').innerHTML = '<div class="card"><div class="hint">Распознаю штрихкод…</div></div>';
   await new Promise(r => setTimeout(r, 30));
   let img, iw, ih;
   try {
@@ -336,8 +436,8 @@ $('photo').addEventListener('change', async e => {
     found = decodeCanvas(drawTo(img, iw, ih, size, rot, crop), hardReader);
     if (found) break;
   }
-  if (found) show(found.getText(), 'фото', fmtName(found));
-  else { $('res').className = 'no'; $('res').innerHTML = '<div class="nf" style="font-size:30px">Штрихкод не распознан</div><p>Сними ближе и ровнее, чтобы код был по ширине кадра и в фокусе. Или введи код вручную.</p>'; beep(220, .25); }
+  if (found) { $('q').value = found.getText(); syncClear(); commit(found.getText(), 'фото', fmtName(found)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else { $('res').innerHTML = '<div class="card no"><div class="nf">Штрихкод не распознан</div><p class="hint">Сними ближе и ровнее, чтобы код был по ширине кадра и в фокусе. Или введи номер вручную.</p></div>'; beep(220, .25); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 
 // --- живая камера (работает в Safari/PWA по https; во встроенном окне Claude камера закрыта — тогда «Фото кода»)
@@ -358,7 +458,7 @@ function stopCam() {
 }
 function camFail() {
   stopCam();
-  $('res').className = ''; $('res').innerHTML = '<div class="hint"><b>Живая камера здесь недоступна.</b> Жми «Фото кода» — откроется камера, сфотографируй штрихкод. Живое сканирование работает, когда страница открыта в Safari по https или добавлена на экран «Домой».</div>';
+  $('res').innerHTML = '<div class="card"><b>Живая камера здесь недоступна.</b><p class="hint">Жми «Фото штрихкода» — откроется камера, сфотографируй код.</p></div>'; window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 let lastCode = '', lastT = 0;
 function loop() {
@@ -371,7 +471,7 @@ function loop() {
     if (!res) res = decodeCanvas(drawTo(v, vw, vh, 1000, true, [.3, .05, .7, .95]), fastReader);
     if (res) {
       const txt = res.getText(), now = Date.now();
-      if (txt !== lastCode || now - lastT > 2500) { lastCode = txt; lastT = now; show(txt, 'камера', fmtName(res)); }
+      if (txt !== lastCode || now - lastT > 2500) { lastCode = txt; lastT = now; $('q').value = txt; syncClear(); commit(txt, 'камера', fmtName(res)); }
       lastT = now;
     }
   }
@@ -480,7 +580,7 @@ $('resetBtn').addEventListener('click', () => {
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) {}
 setData(saved && saved.rows && saved.rows.length ? saved : window.EMBEDDED_DATA, false);
-renderHist();
+renderHist(); renderEmpty();
 if ('serviceWorker' in navigator && window.isSecureContext && window.PWA_SW) navigator.serviceWorker.register(window.PWA_SW).catch(() => {});
 }
 </script>
