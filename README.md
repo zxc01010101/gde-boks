@@ -24,6 +24,7 @@
 - `src/data.json` — таблица боксов, из неё собирается сайт.
 - `src/pwa/` — иконка, manifest и офлайн-кэш.
 - `src/fflate.umd.js`, `src/zxing.umd.min.js` — библиотеки для чтения xlsx и штрихкодов (встраиваются в страницу).
+- `src/fonts/` — шрифты Inter и JetBrains Mono (лицензия SIL OFL, файлы лицензий рядом), встраиваются в страницу.
 - `build.py` — собирает `index.html` в корне; `icons.js` рисует PNG-иконки (нужен Node и Playwright, только если иконок нет).
 - `index.html`, `manifest.webmanifest`, `sw.js`, `*.png` в корне — готовый сайт, его отдаёт GitHub Pages.
 

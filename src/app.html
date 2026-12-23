@@ -3,141 +3,167 @@
 <head>
 <meta charset="utf-8">
 <title>Где бокс</title>
-<meta name="claude:search" content="Где бокс — складской поиск бокса по номеру ячейки. Вписываешь номер, получаешь подсказки по мере ввода и крупно видишь номер бокса, его тип (жёлтый или прозрачный), отдел и информацию из таблицы. Тёмное оформление, можно обновить таблицу из xlsx.">
+<meta name="claude:search" content="Где бокс — складской поиск бокса по номеру ячейки. Вводишь номер и сразу видишь номер бокса, его тип (жёлтый или прозрачный), отдел и примечание из таблицы; есть подсказки, похожие коды и недавние поиски. Тёмное строгое оформление в духе мобильного приложения.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Где бокс">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!--PWA-->
-<meta name="theme-color" content="#0c0e12">
+<meta name="theme-color" content="#0a0a0b">
 <style>
-:root{color-scheme:dark;--bg:#0c0e12;--bg2:#12151b;--card:#171b22;--card2:#1e232c;--line:#2a303b;--ink:#eef1f5;--mute:#8b94a3;--ui:#8aa4ff;
-  --yel:#ffcc33;--yelDim:rgba(255,204,51,.14);--ice:#7fe0ff;--iceDim:rgba(127,224,255,.12);--bad:#ff6b7d;--badDim:rgba(255,107,125,.12);--warn:#ffb15c;--warnDim:rgba(255,177,92,.12)}
-*{box-sizing:border-box;min-width:0}
+/*FONTS*/
+:root{color-scheme:dark;
+  --bg:#0a0a0b;--s1:#141416;--s2:#1b1b1e;--bd:#232327;--bd2:#303036;
+  --t1:#f4f4f5;--t2:#a1a1aa;--t3:#6e6e78;
+  --yel:#f5c518;--ice:#7cc8dc;--red:#f2555a;--amb:#f0a33a;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:14px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;
-  background:radial-gradient(120% 60% at 100% 0,rgba(138,164,255,.10),transparent 60%),radial-gradient(90% 50% at 0 100%,rgba(127,224,255,.06),transparent 60%),var(--bg);background-attachment:fixed;
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--t1);font:400 16px/1.5 var(--sans);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overflow-x:clip;
   padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px}
-.top{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 14px) 0 14px;background:rgba(12,14,18,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-header svg{flex:none;width:36px;height:36px}
-h1{font-size:24px;line-height:1;margin:0;font-weight:800;letter-spacing:-.02em;flex:1}
-header small{color:var(--mute);font-size:13px;font-weight:600}
-.search{position:relative;display:flex;align-items:center}
-.search svg{position:absolute;left:16px;width:22px;height:22px;color:var(--mute);pointer-events:none}
-#q{width:100%;font:inherit;font-size:21px;font-weight:700;letter-spacing:.02em;min-height:58px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 54px 0 50px;text-transform:uppercase;outline:none;-webkit-appearance:none;appearance:none}
-#q::placeholder{color:#5f6876;text-transform:none;letter-spacing:0;font-weight:600}
-#q:focus{border-color:var(--ui);box-shadow:0 0 0 4px rgba(138,164,255,.18)}
-#clr{position:absolute;right:6px;width:46px;height:46px;border-radius:12px;border:0;background:transparent;color:var(--mute);font-size:26px;line-height:1;cursor:pointer;display:none}
-#clr.on{display:block}
-#sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#sug:empty{display:none}
-.chip{font:inherit;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}
-.chip b{font-weight:800;letter-spacing:.01em}.chip small{color:var(--mute)}
-.chip i{width:10px;height:10px;border-radius:3px;flex:none}
-.chip:active{transform:scale(.97)}
-main{padding-top:16px;padding-bottom:40px}
-#res:empty{display:none}
-.card{border-radius:22px;padding:20px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
-.card.y{background:linear-gradient(160deg,var(--yelDim),transparent 55%),var(--card);border-color:rgba(255,204,51,.45)}
-.card.c{background:linear-gradient(160deg,var(--iceDim),transparent 55%),var(--card);border-color:rgba(127,224,255,.4)}
-.card.no{background:linear-gradient(160deg,var(--badDim),transparent 55%),var(--card);border-color:rgba(255,107,125,.45)}
-.type{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.02em;padding:6px 10px 6px 8px;border-radius:999px}
-.y .type{background:var(--yelDim);color:var(--yel)}.c .type{background:var(--iceDim);color:var(--ice)}
-.type svg{width:18px;height:18px}
-.code{font-size:clamp(38px,12vw,64px);font-weight:900;line-height:1;letter-spacing:-.02em;margin:14px 0 16px;overflow-wrap:anywhere}
-.y .code{color:var(--yel)}.c .code{color:var(--ice)}
-.dept{display:flex;align-items:center;gap:12px;font-size:clamp(24px,7vw,34px);font-weight:800;line-height:1.1}
-.dept i{width:16px;height:16px;border-radius:5px;flex:none}
-.info{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card2);font-size:clamp(19px,5.4vw,24px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.info small{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:2px}
-.cell,.raw{font-size:13px;color:var(--mute);margin-top:12px;overflow-wrap:anywhere}
-.warn{display:flex;gap:8px;align-items:center;background:var(--warnDim);color:var(--warn);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;margin-top:2px}
-.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
-.var{background:var(--card2);border-radius:14px;padding:12px 14px}
-.var .dept{font-size:22px}.var .inf{margin-top:6px;font-size:18px;font-weight:600}
-.var .n{font-size:12px;color:var(--mute);font-weight:700;margin-bottom:6px}
-.nf{font-size:clamp(28px,8vw,40px);font-weight:900;color:var(--bad);line-height:1.05}
-.nfc{font-size:22px;font-weight:800;margin-top:6px;overflow-wrap:anywhere}
-.like{margin-top:16px}.like p{margin:0 0 8px;color:var(--mute);font-size:14px;font-weight:700}
-.like div{display:flex;flex-wrap:wrap;gap:8px}
-.empty{color:var(--mute);font-size:15px;padding:4px 2px}
-.empty b{color:var(--ink);display:block;font-size:18px;margin-bottom:2px}
-.sec{margin-top:22px}
-.sec h2{font-size:13px;font-weight:800;color:var(--mute);margin:0 0 10px;letter-spacing:.02em}
-#hist{display:flex;flex-wrap:wrap;gap:8px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:22px}
-.legend span{display:inline-flex;align-items:center;gap:8px}.legend svg{width:20px;height:20px}
-details{margin-top:22px;border-top:1px solid var(--line)}
-summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-weight:700;font-size:15px;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-right:6px}
-details[open] summary::after{transform:rotate(-135deg)}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.row>*{flex:1 1 0}
-button,.btn{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:14px;min-height:50px;padding:0 16px;cursor:pointer;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;white-space:nowrap}
-button:focus-visible,.btn:focus-within,.chip:focus-visible{outline:2px solid var(--ui);outline-offset:2px}
-.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-#cam{position:relative;background:#000;border-radius:20px;overflow:hidden;aspect-ratio:4/3;display:none;margin-bottom:14px;border:1px solid var(--line)}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+
+/* шапка и поиск */
+.top{position:sticky;top:0;z-index:5;background:rgba(10,10,11,.88);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);padding:calc(env(safe-area-inset-top) + 10px) 0 12px;border-bottom:1px solid transparent;transition:border-color .2s}
+.top.sh{border-bottom-color:var(--bd)}
+.bar{display:flex;align-items:center;gap:10px;height:40px;margin-bottom:8px}
+.mark{width:26px;height:26px;flex:none}
+.bar h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;flex:1}
+.bar small{font-size:13px;color:var(--t3);font-variant-numeric:tabular-nums}
+.field{position:relative;display:flex;align-items:center}
+.field>svg{position:absolute;left:14px;width:20px;height:20px;color:var(--t3);pointer-events:none}
+#q{width:100%;height:52px;border-radius:var(--r);border:1px solid var(--bd);background:var(--s1);color:var(--t1);font:600 19px/1 var(--mono);letter-spacing:.02em;text-transform:uppercase;padding:0 48px 0 44px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
+#q::placeholder{font:500 17px var(--sans);letter-spacing:0;text-transform:none;color:var(--t3)}
+#q:focus{border-color:var(--bd2);background:var(--s2)}
+#clr{position:absolute;right:8px;width:36px;height:36px;border-radius:50%;display:none;align-items:center;justify-content:center;color:var(--t2)}
+#clr.on{display:flex}
+#clr svg{width:20px;height:20px}
+
+main{padding-top:14px;padding-bottom:48px}
+
+/* списки */
+.group{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 14px;text-align:left}
+.item+.item,.item+details{border-top:1px solid var(--bd)}
+button.item:active,button.item:hover{background:var(--s2)}
+.item .code{font:600 16px/1.2 var(--mono);letter-spacing:.01em;color:var(--t1);white-space:nowrap}
+.item .code s{text-decoration:none;color:var(--t2);font-weight:500}
+.item .meta{margin-left:auto;color:var(--t2);font-size:14px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .chev{width:16px;height:16px;color:var(--t3);flex:none}
+.sw{width:14px;height:14px;border-radius:4px;flex:none;display:inline-block}
+.sw.y{background:var(--yel)}
+.sw.c{background:rgba(124,200,220,.18);box-shadow:inset 0 0 0 1.5px var(--ice)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 8px}
+.sec h2{margin:0;font-size:13px;font-weight:600;color:var(--t3);letter-spacing:.01em}
+.sec button{font-size:13px;color:var(--t2);font-weight:500;padding:6px 0}
+#sug:empty,#res:empty{display:none}
+#sug{margin-top:10px}
+
+/* карточка результата */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:18px;overflow:hidden}
+.head{padding:18px 18px 16px}
+.tag{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px 0 8px;border-radius:8px;font-size:13px;font-weight:600;background:var(--s2);color:var(--t2)}
+.big{font:700 clamp(34px,10.5vw,48px)/1.05 var(--mono);letter-spacing:-.01em;margin-top:14px;overflow-wrap:anywhere}
+.y .big{color:var(--yel)}
+.c .big{color:var(--ice)}
+.kv{padding:14px 18px;border-top:1px solid var(--bd)}
+.kv dt{font-size:13px;color:var(--t3);font-weight:500;margin-bottom:2px}
+.kv dd{margin:0;font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.kv dd .dot{width:10px;height:10px}
+.kv dd.muted{color:var(--t3);font-weight:500;font-size:17px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 18px;border-top:1px solid var(--bd);font-size:14px;color:var(--t2)}
+.note svg{width:18px;height:18px;flex:none;margin-top:1px}
+.note.warn{color:var(--amb);background:rgba(240,163,58,.07)}
+.rec{border-top:1px solid var(--bd)}
+.rec>.lab{padding:12px 18px 0;font-size:12px;font-weight:600;color:var(--t3);letter-spacing:.02em}
+.rec .kv{border-top:0;padding-top:6px;padding-bottom:6px}
+.rec .kv:last-child{padding-bottom:14px}
+.nf .head{display:flex;gap:14px;align-items:center}
+.nf .ic{width:44px;height:44px;border-radius:12px;background:rgba(242,85,90,.12);color:var(--red);display:flex;align-items:center;justify-content:center;flex:none}
+.nf .ic svg{width:22px;height:22px}
+.nf h3{margin:0;font-size:17px;font-weight:600}
+.nf .q{font:600 15px var(--mono);color:var(--t2);overflow-wrap:anywhere}
+.raw{padding:10px 18px;border-top:1px solid var(--bd);font-size:12px;color:var(--t3);overflow-wrap:anywhere}
+.empty{padding:28px 8px 8px;text-align:center;color:var(--t2)}
+.empty svg{width:44px;height:44px;color:var(--t3);margin-bottom:10px}
+.empty h3{margin:0 0 4px;font-size:17px;color:var(--t1);font-weight:600}
+.empty p{margin:0;font-size:15px}
+.empty code{font-family:var(--mono);color:var(--t1)}
+
+/* нижнее меню */
+.foot{margin-top:28px}
+.foot .item{font-size:15px;font-weight:500;color:var(--t1);position:relative}
+.foot .item svg.ic{width:20px;height:20px;color:var(--t2);flex:none}
+.foot .file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(90deg)}
+.tbl{padding:4px 14px 14px;font-size:14px;color:var(--t2);border-top:1px solid var(--bd)}
+.tbl p{margin:10px 0}
+.tbl b{color:var(--t1);font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn{position:relative;overflow:hidden;flex:1 1 0;height:44px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 12px;cursor:pointer}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:8px 2px;border-top:1px solid var(--bd)}
+th{color:var(--t3);font-weight:500;font-size:12px;border-top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--t1)}
+td .dot{margin-right:8px}
+#msg{font-size:13px;min-height:18px}
+.legal{margin:18px 4px 0;font-size:12px;color:var(--t3);text-align:center}
+
+#cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;display:none;margin-bottom:14px;border:1px solid var(--bd)}
 #cam.on{display:block}
 #cam video{width:100%;height:100%;object-fit:cover;display:block}
-#cam .aim{position:absolute;left:8%;right:8%;top:35%;bottom:35%;border:2px solid var(--ui);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.4)}
-#cam .st{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:14px}
-.tbl{font-size:14px;color:var(--mute)}
-.tbl p{margin:6px 0}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
-td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
-th{color:var(--mute);font-weight:700}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
-#msg{min-height:20px;font-size:14px}
-.hint{color:var(--mute)}
-@media (prefers-reduced-motion:no-preference){#res>.card{animation:pop .18s ease-out}@keyframes pop{from{opacity:.4;transform:translateY(6px)}}}
+#cam .aim{position:absolute;left:10%;right:10%;top:36%;bottom:36%;border:2px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.45)}
+#cam .st{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:13px}
+.hint{color:var(--t2);font-size:15px;padding:16px 18px}
+@media (prefers-reduced-motion:no-preference){#res>.card{animation:in .16s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
 </head>
 <body>
-<div class="top"><div class="wrap">
-<header>
-  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1e232c"/><path d="M32 13 50 22.5v19L32 51 14 41.5v-19z" fill="rgba(127,224,255,.18)" stroke="#7fe0ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 22.5 32 32l18-9.5M32 32v19" fill="none" stroke="#7fe0ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M23 17.8 41 27.3" stroke="#ffcc33" stroke-width="3.5" stroke-linecap="round"/></svg>
-  <h1>Где бокс</h1>
-  <small id="dsInfo"></small>
-</header>
-<form id="f" autocomplete="off" class="search">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-  <input id="q" name="q" placeholder="Номер ячейки" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Номер ячейки" autofocus>
-  <button type="button" id="clr" aria-label="Очистить">×</button>
-</form>
-<div id="sug"></div>
+<div class="top" id="top"><div class="wrap">
+  <div class="bar">
+    <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#1b1b1e"/><rect x="6" y="6" width="9" height="9" rx="2" fill="#f5c518"/><rect x="11" y="11" width="9" height="9" rx="2" fill="rgba(124,200,220,.22)" stroke="#7cc8dc" stroke-width="1.4"/></svg>
+    <h1>Где бокс</h1>
+    <small id="dsInfo"></small>
+  </div>
+  <form id="f" autocomplete="off" class="field" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>
+    <input id="q" name="q" placeholder="Номер ячейки" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Номер ячейки" autofocus>
+    <button type="button" id="clr" aria-label="Очистить"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" opacity=".22"/><path d="m8.5 8.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </form>
 </div></div>
 
 <main class="wrap">
-<div id="cam"><video id="video" playsinline muted></video><div class="aim"></div><div class="st" id="camSt">Наведи на штрихкод</div></div>
-<div id="res"></div>
+  <div id="cam"><video id="video" playsinline muted></video><div class="aim"></div><div class="st" id="camSt">Наведите на штрихкод</div></div>
+  <div id="sug"></div>
+  <div id="res"></div>
+  <div id="recent"></div>
 
-<div class="sec" id="histSec"><h2>Недавние</h2><div id="hist"></div></div>
-
-<div class="legend">
-  <span><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="#ffcc33"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#0c0e12" stroke-width="1.6" stroke-linejoin="round"/></svg>YB — жёлтый бокс</span>
-  <span><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="rgba(127,224,255,.2)" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/></svg>Остальные — прозрачный</span>
-</div>
-
-<details id="more">
-  <summary>Ещё: штрихкод и таблица</summary>
-  <div class="row">
-    <label class="btn file" id="photoBtn">Фото штрихкода<input id="photo" type="file" accept="image/*" capture="environment"></label>
-    <button id="liveBtn" type="button">Камера</button>
+  <div class="foot group">
+    <label class="item file"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>Распознать штрихкод по фото<input id="photo" type="file" accept="image/*" capture="environment"></label>
+    <button class="item" id="liveBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="liveTxt">Сканировать камерой</span></button>
+    <details id="more">
+      <summary class="item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg>Таблица<span class="meta" id="dsMeta"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div class="tbl">
+        <div id="dsFull"></div>
+        <div id="dupBox"></div>
+        <div class="btns">
+          <label class="btn">Загрузить xlsx или csv<input id="xl" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+          <button class="btn" id="resetBtn" type="button">Встроенная таблица</button>
+        </div>
+        <div id="msg"></div>
+        <div id="deptBox"></div>
+      </div>
+    </details>
   </div>
-  <div class="tbl">
-    <div id="dsFull"></div>
-    <div id="dupBox"></div>
-    <div class="row">
-      <label class="btn file">Загрузить xlsx / csv<input id="xl" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
-      <button id="resetBtn" type="button">Встроенная таблица</button>
-    </div>
-    <div id="msg"></div>
-    <div id="deptBox"></div>
-  </div>
-</details>
+  <p class="legal"><span class="sw y" style="width:10px;height:10px;vertical-align:-1px"></span> YB — жёлтый бокс &nbsp;·&nbsp; <span class="sw c" style="width:10px;height:10px;vertical-align:-1px"></span> остальные — прозрачный</p>
 </main>
 
 <script>/*FFLATE*/</script>
@@ -148,6 +174,13 @@ td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS_KEY = 'boxfinder.data.v1', HIST_KEY = 'boxfinder.hist.v1';
+const ICON = {
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4M8.5 8.5l5 5m0-5-5 5"/></svg>',
+  box: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M24 6 40 14v20L24 42 8 34V14z"/><path d="M8 14l16 8 16-8M24 22v20"/></svg>'
+};
 
 // --- нормализация кода: регистр, пробелы, управляющие символы, кириллица-двойники, разные тире
 const CYR = {'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','Х':'X','У':'Y'};
@@ -158,18 +191,14 @@ function norm(s) {
     .replace(/[\s\u0000-\u001f\u007f]/g, '');
 }
 const loose = s => norm(s).replace(/-/g, '');
+// тип бокса: YB — жёлтый, остальные — прозрачный
+const kind = code => /^YB/.test(norm(code)) ? 'y' : 'c';
+const KIND_NAME = { y: 'Жёлтый бокс', c: 'Прозрачный бокс' };
 
-// --- тип бокса: YB — жёлтый, остальные — прозрачный
-const isYellow = code => /^YB/.test(norm(code));
-const BOX = {
-  y: '<svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="#ffcc33"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#0c0e12" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  c: '<svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" fill="rgba(127,224,255,.2)" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="#7fe0ff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
-};
-
-// --- цвета отделов
-const PAL = ['#ff7a90', '#7ee081', '#b48cff', '#ffa25c', '#5cc8ff', '#ff8ad8', '#c3e05c', '#8f9bff', '#4fd6b8', '#f2c46d', '#d08770', '#a0aec0'];
+// цвета отделов — приглушённые, чтобы не спорить с цветом бокса
+const PAL = ['#e5737f', '#6fcf8f', '#a98bf0', '#e9955a', '#5fa8e8', '#de7fc4', '#b5cf62', '#8e96f0', '#4fc2a8', '#d9b46a', '#c98a73', '#9aa3b2'];
 let DEPT_COLOR = {};
-const dColor = d => DEPT_COLOR[d] || '#a0aec0';
+const dColor = d => DEPT_COLOR[d] || '#9aa3b2';
 
 // --- данные и индекс
 let DS = null, IDX = null, LOOSE = null, DUPS = [];
@@ -210,7 +239,6 @@ function lookup(raw) {
   }
   return { key: k, rows: [], loose: false };
 }
-// похожие коды для «не найдено»
 function lev(a, b) {
   const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9;
   let prev = Array.from({ length: n + 1 }, (_, j) => j);
@@ -229,53 +257,57 @@ function similar(raw, limit) {
     const d = kl.includes(q) ? 0.5 : lev(q, kl);
     if (d <= 2) out.push([d, k, rows]);
   }
-  return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])).slice(0, limit).map(x => [x[1], x[2]]);
+  return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], 'en', { numeric: true })).slice(0, limit).map(x => [x[1], x[2]]);
 }
-const chip = (k, rows) => '<button type="button" class="chip" data-c="' + esc(k) + '"><i style="background:' + (isYellow(k) ? 'var(--yel)' : 'var(--ice)') + '"></i><b>' + esc(k) + '</b><small>' +
-  esc(DS.rows[rows[0]][1] || '') + (rows.length > 1 ? ' +' + (rows.length - 1) : '') + '</small></button>';
+// подсветка совпавшей части кода (дефисы не учитываются)
+function hl(code, q) {
+  if (!q) return esc(code);
+  const map = []; let flat = '';
+  for (let i = 0; i < code.length; i++) if (code[i] !== '-') { map.push(i); flat += code[i]; }
+  const at = flat.indexOf(q); if (at < 0) return '<s>' + esc(code) + '</s>';
+  const a = map[at], b = map[at + q.length - 1] + 1;
+  return '<s>' + esc(code.slice(0, a)) + '</s>' + esc(code.slice(a, b)) + '<s>' + esc(code.slice(b)) + '</s>';
+}
+const row = (k, rows, q) => '<button type="button" class="item" data-c="' + esc(k) + '"><span class="sw ' + kind(k) + '"></span><span class="code">' + hl(k, q) + '</span>' +
+  '<span class="meta">' + esc(DS.rows[rows[0]][1] || '') + (rows.length > 1 ? ' · ' + rows.length + ' записи' : '') + '</span>' + ICON.chev + '</button>';
 
 // --- вывод результата
 let shownKey = '';
-function clearResult() { $('res').innerHTML = ''; shownKey = ''; renderEmpty(); }
-function renderEmpty() {
-  if ($('res').innerHTML) return;
-  if (!HIST.length) $('res').innerHTML = '<div class="empty"><b>Впиши номер ячейки</b>Например YB01-01-67. Регистр, пробелы и русская раскладка не важны.</div>';
-}
+function clearResult() { $('res').innerHTML = ''; shownKey = ''; renderRecent(); }
+const kv = (label, value, dot) => '<dl class="kv"><dt>' + label + '</dt><dd' + (value ? '' : ' class="muted"') + '>' +
+  (dot ? '<span class="dot" style="background:' + dot + '"></span>' : '') + esc(value || 'нет') + '</dd></dl>';
 function show(raw, how, fmt) {
   const r = lookup(raw);
   if (!r) { clearResult(); return; }
   shownKey = r.key;
-  const res = $('res');
   const scanned = how && how !== 'вручную';
   const rawLine = scanned ? '<div class="raw">Считано: «' + esc(String(raw).replace(/[\u0000-\u001f]/g, c => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'))) + '»' +
     (fmt ? ' · ' + esc(fmt) : '') + ' · ' + esc(how) + '</div>' : '';
+  let h;
   if (!r.rows.length) {
     const like = similar(raw, 6);
-    res.innerHTML = '<div class="card no"><div class="nf">Не найдено</div><div class="nfc">' + esc(r.key) + '</div>' +
-      (like.length ? '<div class="like"><p>Может, ты имел в виду:</p><div>' + like.map(([k, rows]) => chip(k, rows)).join('') + '</div></div>' : '') + rawLine + '</div>';
+    h = '<div class="card nf"><div class="head"><div class="ic">' + ICON.none + '</div><div><h3>Нет в таблице</h3><div class="q">' + esc(r.key) + '</div></div></div>' + rawLine + '</div>' +
+      (like.length ? '<div class="sec"><h2>Похожие номера</h2></div><div class="group">' + like.map(([k, rows]) => row(k, rows, '')).join('') + '</div>' : '');
     if (scanned) beep(220, .25);
-    return;
-  }
-  const code = r.key, t = isYellow(code) ? 'y' : 'c';
-  const recs = r.rows.map(i => DS.rows[i]);
-  const multi = recs.find(x => String(x[0]).includes('/'));
-  let h = '<div class="card ' + t + '"><span class="type">' + BOX[t] + (t === 'y' ? 'Жёлтый бокс' : 'Прозрачный бокс') + '</span>' +
-    '<div class="code">' + esc(code) + '</div>';
-  if (recs.length === 1) {
-    const [, dept, info] = recs[0];
-    h += '<div class="dept"><i style="background:' + dColor(dept) + '"></i>' + esc(dept || 'Без отдела') + '</div>' +
-      (String(info).trim() ? '<div class="info"><small>Информация</small>' + esc(String(info).trim()) + '</div>' : '');
   } else {
-    h += '<div class="warn">⚠ В таблице ' + recs.length + ' записи с этим кодом — проверь, какая верная</div><div class="vars">' +
-      recs.map((x, n) => '<div class="var"><div class="n">Запись ' + (n + 1) + '</div><div class="dept"><i style="background:' + dColor(x[1]) + '"></i>' + esc(x[1] || 'Без отдела') + '</div>' +
-        (String(x[2]).trim() ? '<div class="inf">' + esc(String(x[2]).trim()) + '</div>' : '') + '</div>').join('') + '</div>';
+    const t = kind(r.key), recs = r.rows.map(i => DS.rows[i]);
+    const multi = recs.find(x => String(x[0]).includes('/'));
+    h = '<div class="card ' + t + '"><div class="head"><span class="tag"><span class="sw ' + t + '"></span>' + KIND_NAME[t] + '</span><div class="big">' + esc(r.key) + '</div></div>';
+    if (recs.length === 1) {
+      h += kv('Отдел', recs[0][1], dColor(recs[0][1])) + (String(recs[0][2]).trim() ? kv('Примечание', String(recs[0][2]).trim()) : '');
+    } else {
+      h += '<div class="note warn">' + ICON.warn + '<span>Код встречается в таблице ' + recs.length + ' раза. Проверьте, какая запись верная.</span></div>' +
+        recs.map((x, n) => '<div class="rec"><div class="lab">ЗАПИСЬ ' + (n + 1) + '</div>' + kv('Отдел', x[1], dColor(x[1])) + (String(x[2]).trim() ? kv('Примечание', String(x[2]).trim()) : '') + '</div>').join('');
+    }
+    if (multi) h += '<div class="note">' + ICON.info + '<span>В таблице одна ячейка на два кода: ' + esc(multi[0]) + '</span></div>';
+    if (r.loose) h += '<div class="note">' + ICON.info + '<span>Найдено без учёта дефисов</span></div>';
+    h += rawLine + '</div>';
+    if (scanned) beep(recs.length > 1 ? 520 : 880, .08);
   }
-  if (multi) h += '<div class="cell">В таблице одна ячейка на два кода: ' + esc(multi[0]) + '</div>';
-  if (r.loose) h += '<div class="cell">Найдено без учёта дефисов.</div>';
-  res.innerHTML = h + rawLine + '</div>';
-  if (scanned) beep(recs.length > 1 ? 520 : 880, .08);
+  $('res').innerHTML = h;
+  $('recent').innerHTML = '';
 }
-function commit(raw, how, fmt) { show(raw, how, fmt); if (shownKey) addHist(shownKey); }
+function commit(raw, how, fmt) { show(raw, how, fmt); if (shownKey && IDX.has(shownKey)) addHist(shownKey); }
 let actx = null;
 function beep(freq, dur) {
   try {
@@ -291,40 +323,43 @@ function beep(freq, dur) {
 let HIST = [];
 try { HIST = JSON.parse(localStorage.getItem(HIST_KEY) || '[]').filter(h => h && h.code); } catch (e) {}
 function addHist(code) {
-  HIST = [{ code, t: Date.now() }].concat(HIST.filter(h => h.code !== code)).slice(0, 12);
+  HIST = [{ code, t: Date.now() }].concat(HIST.filter(h => h.code !== code)).slice(0, 10);
   try { localStorage.setItem(HIST_KEY, JSON.stringify(HIST)); } catch (e) {}
-  renderHist();
 }
-function renderHist() {
+function renderRecent() {
+  if ($('res').innerHTML || $('sug').innerHTML) { $('recent').innerHTML = ''; return; }
   const items = HIST.filter(h => IDX.has(h.code));
-  $('histSec').style.display = items.length ? '' : 'none';
-  $('hist').innerHTML = items.map(h => chip(h.code, IDX.get(h.code))).join('');
+  $('recent').innerHTML = items.length
+    ? '<div class="sec" style="margin-top:6px"><h2>Недавние</h2><button type="button" id="hClr">Очистить</button></div><div class="group">' + items.map(h => row(h.code, IDX.get(h.code), '')).join('') + '</div>'
+    : '<div class="empty">' + ICON.box + '<h3>Введите номер ячейки</h3><p>Например <code>YB01-01-67</code>. Регистр, пробелы и раскладка не важны.</p></div>';
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('.chip[data-c]'); if (!b) return;
+  if (e.target.closest('#hClr')) { HIST = []; try { localStorage.removeItem(HIST_KEY); } catch (_) {} renderRecent(); return; }
+  const b = e.target.closest('.item[data-c]'); if (!b) return;
   $('q').value = b.dataset.c; syncClear(); $('sug').innerHTML = '';
   commit(b.dataset.c, 'вручную'); $('q').blur(); window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+addEventListener('scroll', () => $('top').classList.toggle('sh', scrollY > 4), { passive: true });
 
 // --- сведения о таблице
+const fmtDate = d => /^\d{4}-\d\d-\d\d$/.test(d) ? d.split('-').reverse().join('.') : d;
 function renderData() {
+  const yel = DS.rows.filter(r => kind(r[0]) === 'y').length;
   $('dsInfo').textContent = DS.rows.length + ' боксов';
-  const yel = DS.rows.filter(r => isYellow(r[0])).length;
-  $('dsFull').innerHTML = '<p>Файл: <b>' + esc(DS.source) + '</b> · ' + esc(DS.loaded) + '<br>Строк: <b>' + DS.rows.length + '</b> · жёлтых (YB): <b>' + yel + '</b> · прозрачных: <b>' + (DS.rows.length - yel) + '</b></p>';
+  $('dsMeta').textContent = 'от ' + fmtDate(DS.loaded);
+  $('dsFull').innerHTML = '<p>Файл <b>' + esc(DS.source) + '</b>, загружен ' + esc(fmtDate(DS.loaded)) + '.<br>Всего <b>' + DS.rows.length + '</b>: жёлтых <b>' + yel + '</b>, прозрачных <b>' + (DS.rows.length - yel) + '</b>.</p>';
   const multi = DS.rows.filter(r => String(r[0]).includes('/'));
   let h = '';
-  if (DUPS.length) h += '<p style="color:var(--warn)">Повторяющиеся коды: ' + DUPS.map(d => '<b>' + esc(d.code) + '</b> (' +
-    d.rows.map(i => esc(DS.rows[i][1]) + ' / «' + esc(String(DS.rows[i][2]).trim() || '—') + '»').join('; ') + ')').join(', ') + '</p>';
-  if (multi.length) h += '<p>Ячейки с двумя кодами: ' + multi.map(r => esc(r[0])).join(', ') + ' — ищутся по каждому коду.</p>';
+  if (DUPS.length) h += '<p style="color:var(--amb)">Повторяются: ' + DUPS.map(d => '<b style="color:inherit">' + esc(d.code) + '</b> (' +
+    d.rows.map(i => esc(DS.rows[i][1]) + ', «' + esc(String(DS.rows[i][2]).trim() || '—') + '»').join(' и ') + ')').join('; ') + '.</p>';
+  if (multi.length) h += '<p>Ячейки с двумя кодами: ' + multi.map(r => esc(r[0])).join(', ') + '. Ищутся по каждому коду.</p>';
   $('dupBox').innerHTML = h;
   const cnt = {};
   DS.rows.forEach(r => { cnt[r[1]] = (cnt[r[1]] || 0) + 1; });
   const deps = DS.depts && DS.depts.length ? DS.depts : Object.keys(cnt).map(k => [k, '', '']);
-  $('deptBox').innerHTML = '<table><thead><tr><th>Отдел</th><th style="text-align:right">Боксов</th><th>Активный</th></tr></thead><tbody>' +
-    deps.map(d => '<tr><td><i style="background:' + dColor(d[0]) + '"></i>' + esc(d[0]) + '</td><td class="n">' + (cnt[d[0]] || 0) +
-      (d[1] !== '' && Number(d[1]) !== (cnt[d[0]] || 0) ? ' <span style="color:var(--warn)">(в сводке ' + esc(d[1]) + ')</span>' : '') +
-      '</td><td>' + esc(d[2] || '') + '</td></tr>').join('') + '</tbody></table>';
-  if (HIST) renderHist();
+  $('deptBox').innerHTML = '<table><thead><tr><th>Отдел</th><th style="text-align:right">Боксов</th></tr></thead><tbody>' +
+    deps.map(d => '<tr><td><span class="dot" style="background:' + dColor(d[0]) + '"></span>' + esc(d[0]) + (d[2] ? ' <span style="color:var(--t3)">· активный</span>' : '') + '</td><td class="n">' + (cnt[d[0]] || 0) +
+      (d[1] !== '' && Number(d[1]) !== (cnt[d[0]] || 0) ? ' <span style="color:var(--amb)">(в сводке ' + esc(d[1]) + ')</span>' : '') + '</td></tr>').join('') + '</tbody></table>';
 }
 
 // --- ввод: живой поиск, подсказки, очистка
@@ -333,20 +368,24 @@ let histTimer = 0;
 $('q').addEventListener('input', () => {
   syncClear(); clearTimeout(histTimer);
   const raw = $('q').value, v = loose(raw);
-  if (!v) { $('sug').innerHTML = ''; clearResult(); return; }
+  $('sug').innerHTML = '';
+  if (!v) { clearResult(); return; }
   const r = lookup(raw);
   if (r && r.rows.length && !r.loose) {
-    show(raw, 'вручную'); $('sug').innerHTML = '';
+    show(raw, 'вручную');
     histTimer = setTimeout(() => { if (shownKey === r.key) addHist(r.key); }, 1500);
     return;
   }
   $('res').innerHTML = ''; shownKey = '';
-  if (v.length < 3) { $('sug').innerHTML = ''; renderEmpty(); return; }
-  const hits = [];
-  for (const [k, rows] of IDX) if (k.replace(/-/g, '').includes(v)) hits.push([k, rows]);
-  hits.sort((x, y) => (x[0].replace(/-/g, '').indexOf(v) - y[0].replace(/-/g, '').indexOf(v)) || x[0].localeCompare(y[0], 'en', { numeric: true }));
-  hits.length = Math.min(hits.length, 8);
-  $('sug').innerHTML = hits.map(([k, rows]) => chip(k, rows)).join('');
+  if (v.length >= 2) {
+    const hits = [];
+    for (const [k, rows] of IDX) if (k.replace(/-/g, '').includes(v)) hits.push([k, rows]);
+    hits.sort((x, y) => (x[0].replace(/-/g, '').indexOf(v) - y[0].replace(/-/g, '').indexOf(v)) || x[0].localeCompare(y[0], 'en', { numeric: true }));
+    if (hits.length) $('sug').innerHTML = '<div class="group">' + hits.slice(0, 8).map(([k, rows]) => row(k, rows, v)).join('') + '</div>' +
+      (hits.length > 8 ? '<div class="sec"><h2>Ещё ' + (hits.length - 8) + ' — уточните номер</h2></div>' : '');
+    else $('sug').innerHTML = '<div class="hint">Ничего не начинается так. Нажмите «Найти» на клавиатуре, чтобы увидеть похожие.</div>';
+  }
+  renderRecent();
 });
 $('f').addEventListener('submit', e => {
   e.preventDefault(); clearTimeout(histTimer);
@@ -360,7 +399,7 @@ let kb = '', kbT = 0;
 document.addEventListener('keydown', e => {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-  if (e.key === 'Enter' || e.key === 'Tab') { if (kb.length >= 3) { e.preventDefault(); $('q').value = kb; syncClear(); commit(kb, 'сканер-клавиатура'); } kb = ''; return; }
+  if (e.key === 'Enter' || e.key === 'Tab') { if (kb.length >= 3) { e.preventDefault(); $('q').value = kb; syncClear(); $('sug').innerHTML = ''; commit(kb, 'сканер-клавиатура'); } kb = ''; return; }
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
     const now = Date.now(); if (now - kbT > 1500) kb = ''; kbT = now; kb += e.key;
   }
@@ -412,7 +451,7 @@ $('photo').addEventListener('change', async e => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!file) return;
-  $('res').innerHTML = '<div class="card"><div class="hint">Распознаю штрихкод…</div></div>';
+  $('sug').innerHTML = ''; $('recent').innerHTML = ''; $('res').innerHTML = '<div class="card"><div class="hint">Распознаю штрихкод…</div></div>';
   await new Promise(r => setTimeout(r, 30));
   let img, iw, ih;
   try {
@@ -434,7 +473,7 @@ $('photo').addEventListener('change', async e => {
     if (found) break;
   }
   if (found) { $('q').value = found.getText(); syncClear(); commit(found.getText(), 'фото', fmtName(found)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  else { $('res').innerHTML = '<div class="card no"><div class="nf">Штрихкод не распознан</div><p class="hint">Сними ближе и ровнее, чтобы код был по ширине кадра и в фокусе. Или введи номер вручную.</p></div>'; beep(220, .25); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else { $('res').innerHTML = '<div class="card nf"><div class="head"><div class="ic">' + ICON.none + '</div><div><h3>Штрихкод не распознан</h3><div class="q" style="font-family:var(--sans)">Снимите ближе и ровнее или введите номер вручную</div></div></div></div>'; beep(220, .25); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 
 // --- живая камера (работает в Safari/PWA по https; во встроенном окне Claude камера закрыта — тогда «Фото кода»)
@@ -445,17 +484,17 @@ async function startCam() {
     if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     const v = $('video'); v.srcObject = stream; await v.play();
     $('cam').classList.add('on'); $('camSt').textContent = 'Наведи на штрихкод';
-    $('liveBtn').textContent = 'Стоп'; scanning = true; loop();
+    $('liveTxt').textContent = 'Остановить камеру'; scanning = true; loop();
   } catch (e) { camFail(); }
 }
 function stopCam() {
   scanning = false; clearTimeout(timer);
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  $('cam').classList.remove('on'); $('liveBtn').textContent = 'Камера';
+  $('cam').classList.remove('on'); $('liveTxt').textContent = 'Сканировать камерой';
 }
 function camFail() {
   stopCam();
-  $('res').innerHTML = '<div class="card"><b>Живая камера здесь недоступна.</b><p class="hint">Жми «Фото штрихкода» — откроется камера, сфотографируй код.</p></div>'; window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('recent').innerHTML = ''; $('res').innerHTML = '<div class="card"><div class="hint">Камера в этом окне недоступна. Используйте «Распознать штрихкод по фото».</div></div>'; window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 let lastCode = '', lastT = 0;
 function loop() {
@@ -468,7 +507,7 @@ function loop() {
     if (!res) res = decodeCanvas(drawTo(v, vw, vh, 1000, true, [.3, .05, .7, .95]), fastReader);
     if (res) {
       const txt = res.getText(), now = Date.now();
-      if (txt !== lastCode || now - lastT > 2500) { lastCode = txt; lastT = now; $('q').value = txt; syncClear(); commit(txt, 'камера', fmtName(res)); }
+      if (txt !== lastCode || now - lastT > 2500) { lastCode = txt; lastT = now; $('q').value = txt; syncClear(); $('sug').innerHTML = ''; commit(txt, 'камера', fmtName(res)); }
       lastT = now;
     }
   }
@@ -577,7 +616,7 @@ $('resetBtn').addEventListener('click', () => {
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) {}
 setData(saved && saved.rows && saved.rows.length ? saved : window.EMBEDDED_DATA, false);
-renderHist(); renderEmpty();
+renderRecent();
 if ('serviceWorker' in navigator && window.isSecureContext && window.PWA_SW) navigator.serviceWorker.register(window.PWA_SW).catch(() => {});
 }
 </script>
